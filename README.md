@@ -23,6 +23,8 @@ A palm-sized music visualizer built around an ESP32-S3 and a 2.8-inch touchscree
 
 The standalone build needs a **touch-enabled [LCDWiki ES3C28P](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display)** with 16 MB flash and OPI PSRAM, plus a USB-C data cable. It uses the onboard microphone and display. No soldering, battery, companion app or external audio module is required. Other ESP32-S3 displays may have different pin assignments.
 
+[2.8-inch LCDWiki ES3C28P touchscreen on Amazon](https://link.amazon/B00NBEFKk) **(affiliate link)**. As an Amazon Associate I earn from qualifying purchases.
+
 1. Install [Arduino CLI](https://arduino.github.io/arduino-cli/) and a C++17 compiler. The Makefile targets the Espressif Arduino core **3.3.7**. The custom USB driver uses this version's TinyUSB APIs.
 2. Clone the repo and compile from its root. The first two Arduino commands add the Espressif package index for this installation.
 
