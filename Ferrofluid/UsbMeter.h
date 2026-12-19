@@ -4,7 +4,7 @@
 
 // Full-speed USB stereo PCM, 48 kHz -> the same 16 kHz analysis as the mic.
 // Two cascaded moving sums before decimation attenuate ultrasonic content.
-// Audio is never sent back to the computer or to the speaker amplifier.
+// Only the meter uses mono. The independent stereo router precedes this step.
 class UsbMeter {
   Analyzer analyzer;
   Spectrum spectrum;

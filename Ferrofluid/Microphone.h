@@ -1,7 +1,6 @@
 #pragma once
 #include "Analyzer.h"
 #include "Spectrum.h"
-#include "Line.h"
 #include <Wire.h>
 #include <atomic>
 #include <driver/i2s_std.h>
@@ -26,25 +25,11 @@ Sound read(uint32_t &count) {
 void capture(void *) {
   Analyzer analyzer;
   Spectrum spectrum;
-  bool line=false;
   int warm=8;
   int16_t buffer[2 * Analyzer::frames];
   while (true) {
-    if (line!=Line::enabled.load()) {
-      line=!line;
-      Line::biased=false;
-      if (line) {
-        if (adc_continuous_start(Line::adc)!=ESP_OK) {
-          Line::enabled=false;
-          line=false;
-        }
-      } else adc_continuous_stop(Line::adc);
-      analyzer=Analyzer{};
-      spectrum=Spectrum{};
-      warm=10;
-    }
     size_t bytes=0;
-    bool valid=line ? Line::read(buffer) :
+    bool valid=
         (i2s_channel_read(rx,buffer,sizeof(buffer),&bytes,250)==ESP_OK && bytes==sizeof(buffer));
     if (!valid) {
       vTaskDelay(1);

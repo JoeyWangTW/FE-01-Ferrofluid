@@ -4,15 +4,17 @@ BOARD := esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=default,FlashSize=16M,PSR
 
 .PHONY: build flash preview test
 build:
-	arduino-cli compile --fqbn "$(BOARD)" --build-path "$(BUILD)/standalone" Ferrofluid
+	arduino-cli compile --fqbn "$(BOARD)" --build-path "$(BUILD)/interface" Ferrofluid
 
 flash: build
-	arduino-cli upload --fqbn "$(BOARD)" --port "$(PORT)" --input-dir "$(BUILD)/standalone" Ferrofluid
+	arduino-cli upload --fqbn "$(BOARD)" --port "$(PORT)" --input-dir "$(BUILD)/interface" Ferrofluid
 
 test:
 	mkdir -p "$(BUILD)"
 	$(CXX) -std=c++17 -O2 -Wall -Wextra -I Ferrofluid tools/test.cpp -o "$(BUILD)/test"
 	"$(BUILD)/test"
+	$(CXX) -std=c++17 -O2 -Wall -Wextra -I Ferrofluid tools/interface_test.cpp -o "$(BUILD)/interface_test"
+	"$(BUILD)/interface_test"
 
 preview:
 	mkdir -p "$(BUILD)"

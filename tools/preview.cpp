@@ -28,15 +28,12 @@ static float groove(float t) {
 
 int main(int argc, char **argv) {
   bool compare=argc==3 && strcmp(argv[2],"--compare")==0;
-  bool flow=argc==3 && strcmp(argv[2],"--flow")==0;
-  compare|=flow;
   if (argc!=2 && !compare) return 1;
   static Instrument views[4];
   static uint16_t grid[480][640];
   if(compare) for(int i=0;i<4;i++) {
     views[i].begin(page,42);
-    views[i].view=flow?Instrument::FlowArt:i;
-    if(flow)views[i].pattern=Flow::Tide+i;
+    views[i].view=i;
   }
   FILE *audio = fopen(argv[1],"wb");
   if (!audio) return 1;
@@ -61,7 +58,7 @@ int main(int argc, char **argv) {
       if(compare) {
         for(int i=0;i<4;i++) {
           if(i==0 && f==225) views[i].angle=2;
-          if(!flow && i==3 && (f==160 || f==295)) {
+          if(i==3 && (f==160 || f==295)) {
             views[i].pattern++;
           }
           views[i].frame(.04f,sound,0,0);

@@ -1,5 +1,6 @@
 #pragma once
 #include "Flow.h"
+#include "Stereo.h"
 #include "Droplet.h"
 #include "Relief.h"
 #include <stdio.h>
@@ -11,8 +12,9 @@ public:
   enum View { Liquid, Equalizer, Circle, FlowArt };
   enum Source { MicIn, LineIn, USB };
   // Keep the stored IDs and per-input gains compatible with earlier builds.
-  // Set true only for boards with the optional analog input circuit.
-  static constexpr bool lineOption=false;
+  static constexpr bool lineOption=true;
+  Stereo::Output output=Stereo::Output::Off;
+  bool routing=false;
   static constexpr Source restoredSource(int id) {
     return id==USB ? USB : (lineOption && id==LineIn ? LineIn : MicIn);
   }
@@ -97,24 +99,41 @@ private:
     box(0,0,320,240,paper);
     text(14,14,"FE-01",2);
     box(87,14,7,14,accent);
-    text(105,18,"MONITOR",1,muted);
+    const char *choices[]={"MUTE","LINE OUT","USB OUT","BOTH","DUPLEX"};
+    box(101,6,119,30,routing?ink:grey);
+    text(108,12,"ROUTING",1,routing?paper:muted);
+    text(108,23,source==MicIn?"MIC LOCAL":choices[int(output)],1,routing?paper:ink);
     box(231,6,76,30,accent);
     text(246,14,"DONE",2);
     box(14,41,292,1,ink);
+    if(routing) {
+      text(14,51,"VISUALIZE",1,muted); text(89,51,sourceName());
+      if(source==MicIn){
+        text(14,83,"MIC STAYS LOCAL",2);
+        text(14,117,"TAP ROUTING AND CHOOSE LINE OR USB");
+        return;
+      }
+      for(int i=0;i<4;i++)button(14+149*(i%2),67+43*(i/2),143,choices[i],int(output)==i);
+      button(14,153,292,choices[4],int(output)==4);
+      text(14,198,"DUPLEX   USB TO LINE AND LINE TO USB");
+      text(14,216,source==USB?"USB OUT RETURNS PLAYBACK TO THE HOST":"USB OUT SENDS LINE TO THE HOST");
+      return;
+    }
     text(14,51,"DISPLAY",1,muted);
     if(view==Liquid) {
       text(88,51,"SWIPE FROM SIDE EDGE",1,muted);
       text(248,51,angle==1?"3D":angle==2?"TOP":"CLASSIC");
     }
     if(view==FlowArt) {
+      const char *names[]={"TWINS","RING","ORBIT"};
       text(88,51,"SWIPE FROM SIDE EDGE",1,muted);
-      text(306-6*int(strlen(Flow::name(pattern))),51,Flow::name(pattern));
+      text(271,51,names[pattern]);
     }
     const char *modes[]={"FLUID","EQ","PULSE","FLOW"};
     for(int i=0;i<4;i++) button(14+74*i,65,70,modes[i],view==i);
     text(14,113,"INPUT",1,muted);
-    const char *hint=source==USB ? (available?"USB CONNECTED":"SELECT FE-01 AS OUTPUT") :
-                     source==LineIn ? (available?"LINE CONNECTED":"CHECK LINE ADAPTER") :
+    const char *hint=source==USB ? (available?"USB ACTIVE":"SELECT FE-01 INTERFACE") :
+                     source==LineIn ? (available?"LINE INPUT":"CHECK I2S") :
                      (available?"BUILT IN MIC":"CHECK MICROPHONE");
     text(306-6*int(strlen(hint)),113,hint,1,muted);
     if(lineOption) {
@@ -150,7 +169,7 @@ public:
       x0=x; y0=y; held=0; moved=false;
       micShortcut=!menu && !available && source==USB && x>=24 && x<156 && y>=162 && y<198;
       edgeStart=swipeStart(x,y);
-      slider=menu && y>=190;
+      slider=menu && !routing && y>=190;
     }
     if (touched) {
       held+=dt;
@@ -163,7 +182,7 @@ public:
     } else if (down) {
       if (micShortcut) {
         if(!moved && !available && source==USB) {
-          source=MicIn;
+          source=MicIn; output=Stereo::Output::Off;
           saved=dirty=true;
           drop.reset(); relief.wake(); flow.wake();
         }
@@ -179,13 +198,24 @@ public:
       }
       else if (menu && !slider) {
         if (x0>=220 && y0<44) {
-          menu=false; saved=true;
+          menu=routing=false; saved=true;
           drop.reset(); relief.wake();
           flow.wake();
+        } else if(!moved && y0<44 && x0>=98 && x0<220) routing=!routing;
+        else if(routing){
+          if(!moved && source!=MicIn && x0>=14 && x0<306 && y0>=67 && y0<189){
+            int row=(y0-67)/43;
+            if((y0-67)%43<36 && (row==2 || x0<157 || x0>=163))
+              output=Stereo::Output(row==2?4:2*row+(x0>=163));
+          }
         } else if(y0>=60 && y0<=106 && x0>=14 && x0<310)
           view=(x0-14)/74;
         else if (y0>=122 && y0<=168 && x0>=14 && x0<306) {
-          if(lineOption) source=(x0-14)/99;
+          if(lineOption) {
+            int next=(x0-14)/99;
+            if(next!=source)output=Stereo::Output::Off;
+            source=next;
+          }
           else if(x0<158 || x0>=162) source=x0<158?MicIn:USB;
         }
         dirty=true;
@@ -207,18 +237,18 @@ public:
         text(24,74,source==USB?"WAITING FOR USB":source==MicIn?"CHECK MICROPHONE":"CHECK LINE INPUT",2);
         box(24,104,270,3,accent);
         if(source==USB) {
-          text(24,117,"SELECT FE-01 AS YOUR AUDIO OUTPUT");
+          text(24,117,"SELECT FE-01 INTERFACE AS OUTPUT");
           text(24,133,"PLAY MUSIC ON THE CONNECTED DEVICE");
           button(24,162,132,"USE MIC",true);
           button(164,162,132,"SETTINGS",false);
         } else {
-          text(24,125,source==MicIn?"RESTART DEVICE":"CONNECT BIASED AUDIO ADAPTER");
+          text(24,125,source==MicIn?"RESTART DEVICE":"CHECK INTERFACE CLOCKS");
           text(24,175,"TAP FOR SETTINGS",1,muted);
         }
       }
       return repaint;
     }
-    if (source==USB) {
+    if (source==USB || source==LineIn) {
       float k=0.25f*(1<<gain[source]);
       s.bass=fminf(1,k*s.bass); s.mids=fminf(1,k*s.mids);
       s.treble=fminf(1,k*s.treble); s.hit=fminf(1,k*s.hit);

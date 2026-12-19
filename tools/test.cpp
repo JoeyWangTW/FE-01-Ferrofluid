@@ -109,12 +109,9 @@ static void motionTests() {
   swipe(-110,3); assert(m.saved && m.pattern==Flow::Orbit);
   for(int i=0;i<1300;i++) m.frame(.04f,{.5f,.6f,.2f,.2f},0,0);
   assert(m.pattern==Flow::Orbit);
-  for(int pattern=Flow::Tide;pattern<Flow::Count;pattern++){
-    swipe(-110,3); assert(m.saved && m.pattern==pattern);
-  }
   swipe(-110,3); assert(m.saved && m.pattern==Flow::Twins);
-  swipe(115,0); assert(m.saved && m.pattern==Flow::Count-1);
-  swipe(10,94); assert(!m.saved && m.pattern==Flow::Count-1);
+  swipe(115,0); assert(m.saved && m.pattern==Flow::Orbit);
+  swipe(10,94); assert(!m.saved && m.pattern==Flow::Orbit);
   for(int i=0;i<60;i++) draw({});
   assert(!m.frame(.04f,{},0,0));
   puts("Passed Pulse attack and release, EQ frequency placement, idle, swipe direction, wrap, hold and drag.");
@@ -306,12 +303,11 @@ static void fluidityTests() {
 static void variableTimingTests() {
   static uint16_t page[320*240];
   const float dt[]={.018f,.044f,.038f,.060f,.041f};
-  constexpr int usbPass=3+Flow::Count;
-  for(int pass=0;pass<=usbPass;pass++) {
+  for(int pass=0;pass<7;pass++) {
     Instrument scene;
     scene.begin(page,73);
-    scene.view=pass<3?pass:pass==usbPass?Instrument::Equalizer:Instrument::FlowArt;
-    scene.source=pass==usbPass?Instrument::USB:Instrument::MicIn;
+    scene.view=pass<3?pass:pass==6?Instrument::Equalizer:Instrument::FlowArt;
+    scene.source=pass==6?Instrument::USB:Instrument::MicIn;
     if(scene.view==Instrument::FlowArt) scene.pattern=pass-3;
     bool split=false,rejoined=false;
     for(int i=0;i<200;i++) {
@@ -324,18 +320,18 @@ static void variableTimingTests() {
       scene.render(0,320,frame);
       for(int x=0;x<320;x++) assert(!ink(x,0) && !ink(x,239));
       for(int y=0;y<240;y++) assert(!ink(0,y) && !ink(319,y));
-      if(scene.view==Instrument::FlowArt && (scene.pattern==Flow::Twins || scene.pattern==Flow::Fall)) {
-        int parts=regions(),rest=scene.pattern==Flow::Twins?1:2;
-        if(parts==rest+1) split=true;
-        if(split && parts==rest) rejoined=true;
+      if(scene.view==Instrument::FlowArt && scene.pattern==Flow::Twins) {
+        int parts=regions();
+        if(parts==2) split=true;
+        if(split && parts==1) rejoined=true;
       }
     }
-    if(scene.view==Instrument::FlowArt && (scene.pattern==Flow::Twins || scene.pattern==Flow::Fall))
+    if(scene.view==Instrument::FlowArt && scene.pattern==Flow::Twins)
       assert(split && rejoined);
     for(int i=0;i<50;i++) scene.frame(dt[i%5],{},0,0);
     assert(!scene.frame(.04f,{},0,0));
   }
-  puts("Passed variable frame timing, display bounds, Twins and Fall separation and return, and idle.");
+  puts("Passed variable frame timing, display bounds, Twins separation and return, and idle.");
 }
 static void projectionTests(){
   static Instrument m;
@@ -433,12 +429,11 @@ static void pageTests(){
 }
 static void gestureOwnershipTests() {
   static uint16_t page[320*240];
-  for(int k=0;k<3+Flow::Count;k++) {
+  for(int k=0;k<6;k++) {
     Instrument m;
     m.begin(page,52);
     m.view=k<3?Instrument::Liquid:Instrument::FlowArt;
-    m.angle=k%3; m.pattern=k<3?0:k-3;
-    int choices=k<3?3:Flow::Count;
+    m.angle=k%3; m.pattern=k%3;
     auto touch=[&](bool down,int x,int y){
       m.gesture(.02f,down,x,y);
       return m.frame(.02f,{},x,y);
@@ -474,7 +469,7 @@ static void gestureOwnershipTests() {
         assert(choice()==start && !m.saved);
       }
       touch(false,0,239);
-      assert(!m.menu && m.saved && choice()==(start+(dir>0?choices-1:1))%choices);
+      assert(!m.menu && m.saved && choice()==(start+(dir>0?2:1))%3);
       int end=choice();
       touch(false,0,239);
       assert(!m.saved && choice()==end);
@@ -485,7 +480,7 @@ static void gestureOwnershipTests() {
     touch(true,280,208); touch(false,0,239);
     assert(m.menu && m.gain[m.source]==4);
   }
-  puts("Passed drag and edge swipe separation in all Fluid and Flow views.");
+  puts("Passed drag and edge swipe separation in all six Fluid and Flow views.");
 }
 static void inputMenuTests() {
   if(Instrument::lineOption)return;
