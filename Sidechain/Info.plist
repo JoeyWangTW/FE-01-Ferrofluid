@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleExecutable</key><string>Ferrofluid</string>
+  <key>CFBundleName</key><string>Ferrofluid Sidechain</string>
+  <key>CFBundleIdentifier</key><string>local.maker.ferrofluid.sidechain</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>LSMinimumSystemVersion</key><string>14.2</string>
+  <key>NSAudioCaptureUsageDescription</key><string>Analyze Mac playback for your ESP32 visualizer. Only four numeric levels go over USB. Audio is never saved.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Analyze the audio interface or virtual input you selected for the visualizer. Audio is never saved.</string>
+</dict></plist>

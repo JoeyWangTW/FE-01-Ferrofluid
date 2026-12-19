@@ -1,0 +1,6 @@
+/build/
+/Ferrofluid Sidechain.app/
+.DS_Store
+__pycache__/
+*.pyc
+/FE01-*.mp4

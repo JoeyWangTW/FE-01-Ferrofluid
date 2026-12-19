@@ -1,0 +1,8 @@
+Removed mm3 104.8187375286434 from original tray. No added material.
+bezel tray overlap mm3 0.0
+insert tray overlap mm3 0.0
+pack tray overlap mm3 0.0
+01-snap.stl mm [93.  61.6 18.2] one watertight body on bed
+02-light-gray.stl mm [88.9 58.2 16. ] one watertight body on bed
+03-orange.stl mm [ 7.98 10.    5.7 ] one watertight body on bed
+190 nearby vendor solids, overlap mm3 0.0

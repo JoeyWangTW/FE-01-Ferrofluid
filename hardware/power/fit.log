@@ -1,0 +1,30 @@
+switch joint allowance intersection 0.0 mm3
+pack and joint allowance intersection 0.0 mm3
+switch body intersection 0.0 mm3
+thumb travel intersection 0.0 mm3
+terminal group intersection 0.0 mm3
+pack and terminals intersection 0.0 mm3
+switch tray and battery intersection 0.0 mm3
+switch tray and lid intersection 0.0 mm3
+switch tray and index intersection 0.0 mm3
+A-switch-tray 23.535 cm3
+rear door intersection 0.0 mm3
+access tray and battery intersection 0.0 mm3
+door and pack intersection 0.0 mm3
+access tray and lid intersection 0.0 mm3
+access tray and index intersection 0.0 mm3
+B-access-tray 23.094 cm3
+B-cover 0.638 cm3
+A tray vs PCB 0.0 mm3
+switch clear by >3 mm
+terminals clear by >3 mm
+joints clear by >3 mm
+A pack vs PCB 0.0 mm3
+A pack gap 1.442 mm
+B tray vs PCB 0.0 mm3
+cover clear by >3 mm
+B pack vs PCB 0.0 mm3
+B pack gap 1.701 mm
+A-switch-tray.stl [93.  61.6 18.2] watertight True bodies 1
+B-access-tray.stl [93.  61.6 18.2] watertight True bodies 1
+B-cover.stl [19.18 20.18  3.58] watertight True bodies 1
