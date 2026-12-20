@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How FE-01 renders ferrofluid on an ESP32</title>
+    <meta
+      name="description"
+      content="Scrub through a 3D fluid simulation. Follow one pulse from a cloud of particles to a shiny drop on the FE-01 music visualizer."
+    />
+    <meta property="og:title" content="How FE-01 renders ferrofluid on an ESP32" />
+    <meta
+      property="og:description"
+      content="Take apart a single beat, inspect the reflections, then hear the visualizer in action."
+    />
+    <meta property="og:image" content="https://joeywangtw.github.io/FE-01-Ferrofluid/fe-01.jpg" />
+    <meta name="theme-color" content="#fafaf8" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="renderer.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="./"><img src="icon.svg" alt="" width="31" height="31" />FE-01</a>
+      <span class="brand-detail">Ferrofluid visualizer</span>
+      <nav>
+        <a class="repo" href="https://github.com/JoeyWangTW/FE-01-Ferrofluid"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
+        <button id="share">
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 13a5 5 0 0 0 7 .3l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.3l-4 4a5 5 0 0 0 7 7l2-2"
+            /></svg
+          ><span aria-live="polite">Copy link</span>
+        </button>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <h1>Ferrofluid on an ESP32</h1>
+        <p>How a pocket-sized music visualizer turns a beat into a glossy, moving drop.</p>
+      </div>
+      <section class="tour" aria-label="Explore the rendering process">
+        <div class="lab">
+          <div class="labtop">
+            <span id="stage-name">Cutaway</span>
+            <div class="camera" role="group" aria-label="Camera view">
+              <button data-angle="0" aria-pressed="true">Angled</button
+              ><button data-angle="1" aria-pressed="false">Top</button>
+            </div>
+          </div>
+          <div id="viewport">
+            <canvas
+              id="scene"
+              role="img"
+              aria-label="The same drop as particles, wire mesh and reflective pixels"
+            ></canvas>
+            <span id="loading" role="status">Loading simulation…</span>
+          </div>
+          <div id="legend"><span>Particles</span><span>Mesh</span><span>Pixels</span></div>
+          <div class="transport">
+            <button id="play" aria-label="Play pulse" disabled>
+              <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
+                <path d="M6 3L21 12 6 21Z" />
+              </svg>
+            </button>
+            <div class="scrub">
+              <div class="rail">
+                <input
+                  id="clock"
+                  type="range"
+                  aria-label="Time in the simulated pulse"
+                  min="0"
+                  max="1200"
+                  step="1"
+                  value="300"
+                />
+              </div>
+              <div class="scale"><span>0</span><span>320 ms · Release</span><span>1.2 s</span></div>
+            </div>
+            <div class="time">
+              <output for="clock" id="time">300 ms</output
+              ><button id="rate" aria-label="Change playback speed">0.25×</button>
+            </div>
+          </div>
+        </div>
+        <div class="lessons" aria-label="Rendering stages">
+          <div class="lesson">
+            <h2>
+              <button aria-controls="intro" aria-expanded="true" data-mode="0">
+                <i aria-hidden="true">00</i>One pulse, three views
+              </button>
+            </h2>
+            <div id="intro">
+              <p>
+                A Mac simulates the liquid ahead of time. The ESP32 stores compact descriptions of the
+                surface and draws the reflections as it moves. All three slices show the same instant.
+              </p>
+              <p class="try">
+                Press play, then pause near 320 ms. Open each step below to see what changes.
+              </p>
+            </div>
+          </div>
+          <div class="lesson">
+            <h2>
+              <button aria-controls="particles" aria-expanded="false" data-mode="1">
+                <i aria-hidden="true">01</i>Simulate the liquid
+              </button>
+            </h2>
+            <div id="particles" hidden>
+              <p>
+                On the Mac, 14,476 moving points track the liquid. Gravity pulls down. A pressure
+                calculation keeps the liquid from bunching up. A set of simulated forces draws the peaks
+                upward and outward.
+              </p>
+              <p class="try">Scrub past 320 ms. The pull switches off, but the particles keep moving.</p>
+              <a
+                href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/blob/main/tools/physics/reference.cpp"
+                >Particle solver ↗</a
+              >
+            </div>
+          </div>
+          <div class="lesson">
+            <h2>
+              <button aria-controls="surface" aria-expanded="false" data-mode="2">
+                <i aria-hidden="true">02</i>Save the surface
+              </button>
+            </h2>
+            <div id="surface" hidden>
+              <p>
+                Every 40 ms the Mac measures outward from the center to the liquid’s edge. It saves 25
+                rings of 96 distances, one byte each. The ESP32 joins those points into triangles and
+                blends between shapes.
+              </p>
+              <p class="try">
+                Switch to Top. Both angles use the same 2,400 bytes per shape. A detached droplet would
+                need its own geometry.
+              </p>
+              <a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/blob/main/tools/physics/bake.py"
+                >Surface extraction ↗</a
+              >
+            </div>
+          </div>
+          <div class="lesson">
+            <h2>
+              <button aria-controls="lighting" aria-expanded="false" data-mode="3">
+                <i aria-hidden="true">03</i>Draw reflections
+              </button>
+            </h2>
+            <div id="lighting" hidden>
+              <p>
+                Each triangle tells the renderer which way the surface faces. That direction picks a
+                color from a 128 × 128 lighting map called a MatCap. A small tilt can turn deep black
+                into a bright reflection.
+              </p>
+              <p class="try">
+                Touch a highlight on the drop. The other marker shows the exact color lookup on the map.
+              </p>
+              <a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/blob/main/Ferrofluid/Relief.h#L224"
+                >Lighting code ↗</a
+              >
+            </div>
+          </div>
+          <div class="lesson">
+            <h2>
+              <button aria-controls="display" aria-expanded="false" data-mode="4">
+                <i aria-hidden="true">04</i>Send pixels to the LCD
+              </button>
+            </h2>
+            <div id="display" hidden>
+              <p>
+                When two spikes overlap, the closer one wins each pixel. Both cores draw triangles while
+                the screen receives only the area that changed. This lets the ESP32-S3 keep up with the
+                music.
+              </p>
+              <p class="try">
+                The 320 × 240 image here uses the same 16-bit colors as the screen. Look for the steps
+                along a spike’s edge.
+              </p>
+              <a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/blob/main/Ferrofluid/Panel.h"
+                >Display transfer code ↗</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="music" id="music">
+        <figure>
+          <div class="device">
+            <img
+              src="fe-01.jpg"
+              alt="CAD render of the light gray FE-01 with its orange corner insert"
+              width="1200"
+              height="900"
+            /><canvas
+              width="320"
+              height="240"
+              id="lcd"
+              aria-label="Fluid animation synchronized to the test beat"
+            ></canvas>
+          </div>
+          <figcaption>FE-01 enclosure render · Simulated display</figcaption>
+        </figure>
+        <div class="music-copy">
+          <h2>What happens when music plays?</h2>
+          <p>
+            The device listens through its microphone or USB. It measures bass, mids and treble, then
+            detects sudden attacks. A kick pushes the spikes up quickly. As it fades, the drop settles.
+          </p>
+          <p>
+            This demo uses the firmware’s measurements from an eight-second test beat. They control how
+            far the peaks rise, how the drop turns and how three simulated shapes blend together.
+          </p>
+          <button id="listen" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M6 3L21 12 6 21Z" /></svg
+            ><span>Play test beat</span>
+          </button>
+          <audio src="groove.wav" preload="none"></audio>
+          <div id="meters" aria-label="Audio levels">
+            <span>Bass</span><span>Mids</span><span>Treble</span><span>Attack</span>
+          </div>
+          <span id="audio-status" role="status"></span>
+        </div>
+      </section>
+      <section class="notes">
+        <h2>How close is it?</h2>
+        <div>
+          <p>
+            We compared the outline drawn by the firmware with the original particle simulation across
+            183 angled views. The outlines overlapped by <b>97.3%</b> on average. The longest sideways
+            spikes came out 6–8% shorter.
+          </p>
+          <p>
+            That measures how well the display preserves the simulation. The attractive forces were
+            chosen for their appearance, so this experiment can’t predict how a real magnetic fluid will
+            behave.
+          </p>
+          <a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/tree/main/tools/physics"
+            >Reproduce the comparison ↗</a
+          >
+        </div>
+      </section>
+      <section class="notes">
+        <h2>How fast is it?</h2>
+        <div>
+          <p>
+            In a short microphone test, the board went from sending about 15 frames per second to about
+            55. The biggest gains came from drawing the next frame during the screen transfer and
+            splitting work across the two cores. These are frames sent by the firmware. LCD refresh can
+            differ.
+          </p>
+          <a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/blob/main/tools/physics/performance.md"
+            >See the measurements ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <strong>FE-01</strong
+      ><a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid#get-started">Build your own ↗</a
+      ><a href="https://github.com/JoeyWangTW/FE-01-Ferrofluid/tree/main/docs">Page source ↗</a>
+    </footer>
+    <noscript>Enable JavaScript to explore the rendering stages.</noscript>
+  </body>
+</html>
