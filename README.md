@@ -2,6 +2,10 @@
 
 A palm-sized music visualizer built around an ESP32-S3 and a 2.8-inch touchscreen. Set it next to a sampler, drum machine or speaker and the onboard microphone moves a pool of virtual ferrofluid in time with the music. Drag the liquid to move the magnet. In silence it settles and the display stops repainting.
 
+**[Explore the interactive rendering guide](https://joeywangtw.github.io/FE-01-Ferrofluid/)**
+
+Follow one pulse from the particle simulation to the LCD. Pause on a spike, switch camera angles, or touch the surface to see where its reflections come from. Play the test beat to see how sound drives the display. **Copy link** shares the current step and time.
+
 ![CAD render of FE-01 with its light gray bezel, dark tray and orange insert](hardware/snap/FE01-C.png)
 
 **[Build the firmware](#get-started) · [Print a case](hardware/README.md) · [See the physics](tools/physics/README.md) · [Explore the interface prototype](https://github.com/JoeyWangTW/FE-01-Ferrofluid/tree/interface)**

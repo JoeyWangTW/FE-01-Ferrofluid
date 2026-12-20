@@ -4,6 +4,14 @@ The desktop solver moves about 14,470 markers per run in three dimensions. It de
 
 This is a fluid simulation under an artistic force field. The prescribed wells set the preferred spike directions. It does not solve the magnetic interaction of the particles, model contact angles or use calibrated viscosity and surface tension. [Huang et al.](https://computationalsciences.org/publications/huang-2019-ferrofluids/huang-2019-ferrofluids.pdf) describe a fuller magnetic calculation. These checks measure fidelity to our simulated surface. They cannot establish physical accuracy against real ferrofluid.
 
+## Interactive guide
+
+[Inspect the first reference run](https://joeywangtw.github.io/FE-01-Ferrofluid/). For local development, run `python3 -m http.server 8000 --directory docs` at the repository root and visit [localhost](http://localhost:8000/). No build or microphone access is needed.
+
+The [browser renderer](../../docs/renderer.js) reproduces the projection, depth test and RGB565 lookup from [Relief.h](../../Ferrofluid/Relief.h). The point cloud and wireframe are extra teaching views. The board only needs the surface samples. The LCD view follows a fixed pulse so the same instant can be compared across stages.
+
+The compressed `docs/field.bin` contains the three sets of surface samples, lighting and projection tables, and positions for 14,476 particles from run 1. Particle coordinates are rounded to a fifth of a simulation cell and stored as byte differences between successive 20 ms snapshots. The final 600 records hold bass, mids, treble, attack, sample position, blend and rotation as little-endian floats. These values were measured every 16 ms with the published firmware and the [test groove](../preview.cpp). The browser uses the audio clock to reconstruct the screen in the enclosure render.
+
 ## Reproduce
 
 From the ESP32 project root with a C++17 compiler, Python 3.11, NumPy, SciPy and Pillow installed, run the following. The comparison video uses FFmpeg with libx264 and the macOS Arial Bold font.
